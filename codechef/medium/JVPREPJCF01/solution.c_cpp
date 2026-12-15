@@ -1,0 +1,31 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+struct Superhero {
+    string name;
+    int powerLevel;
+    string city;
+};
+
+int main() {
+    int n;
+    if (!(cin >> n)) return 0;
+
+    vector<Superhero> squad(n);
+    for (int i = 0; i < n; i++) {
+        cin >> squad[i].name >> squad[i].powerLevel >> squad[i].city;
+    }
+
+    sort(squad.begin(), squad.end(), [](const Superhero& a, const Superhero& b) {
+        if (a.powerLevel != b.powerLevel) {
+            return a.powerLevel > b.powerLevel; // Descending power level
+        }
+        return a.name < b.name; // Ascending name on tie
+    });
+
+    for (const auto& hero : squad) {
+        cout << hero.name << " (" << hero.powerLevel << ") - " << hero.city << "\n";
+    }
+
+    return 0;
+}
