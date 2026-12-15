@@ -1,25 +1,78 @@
-class Solution {
+class LruCache {
+private:
+    struct Node {
+        int key;
+        int val;
+        Node* prev;
+        Node* next;
+        Node(int k, int v) : key(k), val(v), prev(nullptr), next(nullptr) {}
+    };
+
+    int capacity;
+    Node* head;
+    Node* tail;
+    unordered_map<int, Node*> cacheMap;
+
+    void removeNode(Node* node) {
+        node->prev->next = node->next;
+        node->next->prev = node->prev;
+    }
+
+    void insertAfterHead(Node* node) {
+        node->next = head->next;
+        node->prev = head;
+        head->next->prev = node;
+        head->next = node;
+    }
+
+    void moveToFront(Node* node) {
+        removeNode(node);
+        insertAfterHead(node);
+    }
+
+    Node* popTail() {
+        Node* lru = tail->prev;
+        removeNode(lru);
+        return lru;
+    }
+
 public:
-    int totalFruits(vector<int>& fruits) {
-        unordered_map<int, int> freq;
-        int left = 0;
-        int maxFruits = 0;
+    LruCache(int cacheCapacity) : capacity(cacheCapacity) {
+        head = new Node(-1, -1);
+        tail = new Node(-1, -1);
+        head->next = tail;
+        tail->prev = head;
+    }
 
-        for (int right = 0; right < static_cast<int>(fruits.size()); ++right) {
-            freq[fruits[right]]++;
+    int getValue(int cacheKey) {
+        auto it = cacheMap.find(cacheKey);
+        if (it == cacheMap.end()) {
+            return -1;
+        }
+        Node* node = it->second;
+        moveToFront(node);
+        return node->val;
+    }
 
-            while (freq.size() > 2) {
-                int leftFruit = fruits[left];
-                freq[leftFruit]--;
-                if (freq[leftFruit] == 0) {
-                    freq.erase(leftFruit);
-                }
-                left++;
-            }
+    void putValue(int cacheKey, int cacheValue) {
+        if (capacity <= 0) return;
 
-            maxFruits = max(maxFruits, right - left + 1);
+        auto it = cacheMap.find(cacheKey);
+        if (it != cacheMap.end()) {
+            Node* node = it->second;
+            node->val = cacheValue;
+            moveToFront(node);
+            return;
         }
 
-        return maxFruits;
+        if (static_cast<int>(cacheMap.size()) == capacity) {
+            Node* evicted = popTail();
+            cacheMap.erase(evicted->key);
+            delete evicted;
+        }
+
+        Node* newNode = new Node(cacheKey, cacheValue);
+        insertAfterHead(newNode);
+        cacheMap[cacheKey] = newNode;
     }
 };
