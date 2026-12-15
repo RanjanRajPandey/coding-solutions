@@ -9,55 +9,52 @@ int main() {
     if (!(cin >> T)) return 0;
 
     while (T--) {
-        int N, M;
-        cin >> N >> M;
-        string S, Tstr;
-        cin >> S >> Tstr;
+        int N;
+        cin >> N;
 
-        int need[26] = {0};
-        int requiredDistinct = 0;
-        for (char c : Tstr) {
-            int idx = c - 'a';
-            if (need[idx] == 0) {
-                requiredDistinct++;
-            }
-            need[idx]++;
+        vector<long long> a(N);
+        for (int i = 0; i < N; ++i) {
+            cin >> a[i];
         }
 
-        int window[26] = {0};
-        int formed = 0;
-        int l = 0;
-        int bestLen = INT_MAX;
-        int bestStart = -1;
+        sort(a.begin(), a.end());
 
-        for (int r = 0; r < N; ++r) {
-            int rIdx = S[r] - 'a';
-            window[rIdx]++;
-            if (need[rIdx] > 0 && window[rIdx] == need[rIdx]) {
-                formed++;
-            }
+        long long ans = 0;
+        for (int k = 2; k < N; ++k) {
+            long long target = a[k];
+            int l = 0, r = k - 1;
 
-            while (formed == requiredDistinct && l <= r) {
-                int curLen = r - l + 1;
-                if (curLen < bestLen) {
-                    bestLen = curLen;
-                    bestStart = l;
+            while (l < r) {
+                long long sum = a[l] + a[r];
+                if (sum < target) {
+                    ++l;
+                } else if (sum > target) {
+                    --r;
+                } else {
+                    if (a[l] == a[r]) {
+                        long long cnt = r - l + 1;
+                        ans += cnt * (cnt - 1) / 2;
+                        break;
+                    } else {
+                        long long leftVal = a[l];
+                        long long rightVal = a[r];
+                        long long cL = 0, cR = 0;
+
+                        while (l < r && a[l] == leftVal) {
+                            ++cL;
+                            ++l;
+                        }
+                        while (l <= r && a[r] == rightVal) {
+                            ++cR;
+                            --r;
+                        }
+                        ans += cL * cR;
+                    }
                 }
-
-                int lIdx = S[l] - 'a';
-                if (need[lIdx] > 0 && window[lIdx] == need[lIdx]) {
-                    formed--;
-                }
-                window[lIdx]--;
-                l++;
             }
         }
 
-        if (bestStart == -1) {
-            cout << -1 << '\n';
-        } else {
-            cout << S.substr(bestStart, bestLen) << '\n';
-        }
+        cout << ans << '\n';
     }
 
     return 0;
