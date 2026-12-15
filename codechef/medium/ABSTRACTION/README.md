@@ -4,50 +4,149 @@
 
 ## Problem
 
-_Description not available._
+### Vehicle Engine Sounds
+
+A vehicle management system contains a base class `Vehicle` with a method `startEngine()`.
+
+You need to complete the `Car` and `Motorcycle` classes using  **inheritance**  and  **method overriding**.
+
+### Task
+
+Complete only the `Car` and `Motorcycle` classes.
+
+- Make Car inherit from Vehicle.
+- Override startEngine() in Car to print:
+
+```
+Car engine roars to life! Ready for the road.
+
+```
+
+- Make Motorcycle inherit from Vehicle.
+- Override startEngine() in Motorcycle to print:
+
+```
+Motorcycle engine fires up! Time to ride.
+
+```
+
+The `Vehicle` class and the `main()` method are already provided and must not be modified.
+
+The driver code creates the required object, stores it in a `Vehicle` reference, and calls `startEngine()`.
+
+### Input Format
+
+A single string representing the vehicle type:
+
+- Car
+- Motorcycle
+- Any other value represents a general Vehicle.
+### Output Format
+
+Print the engine-starting message corresponding to the vehicle type.
+
+For `Vehicle`:
+
+```
+Vehicle engine starting...
+
+```
+
+For `Car`:
+
+```
+Car engine roars to life! Ready for the road.
+
+```
+
+For `Motorcycle`:
+
+```
+Motorcycle engine fires up! Time to ride.
+
+```
+
+### Sample 1:
+Input
+Output
+
+```
+Car
+```
+
+```
+Car engine roars to life! Ready for the road.
+
+```
+
+### Sample 2:
+Input
+Output
+
+```
+Motorcycle
+
+```
+
+```
+Motorcycle engine fires up! Time to ride.
+```
 
 ## Solution
 
 **Language:** Java  
 **Runtime:** N/A  
 **Memory:** N/A  
-**Submitted:** 2026-12-15T08:17:16.996Z  
+**Submitted:** 2026-12-15T08:19:47.556Z  
 
 ```java
-class Person {
-    private String name;
-    private int age;
+import java.util.Scanner;
 
-    // Default constructor
-    public Person() {
-        name = "Unknown";
-        age = 0;
-    }
-
-    // Parameterized constructor
-    public Person(String name, int age) {
-        this.name = name;
-        this.age = age;
-    }
-
-    // Getter methods
-    public String getName() {
-        return name;
-    }
-
-    public int getAge() {
-        return age;
+class Vehicle {
+    public void startEngine() {
+        System.out.println("Vehicle engine starting...");
     }
 }
 
-class Codechef {
-    public static void main(String[] args) {
-        // Creating objects using constructors
-        Person person1 = new Person(); // Default constructor
-        Person person2 = new Person("Alice", 30); // Parameterized constructor
+class Car extends Vehicle {
+    @Override
+    public void startEngine() {
+        System.out.println("Car engine roars to life! Ready for the road.");
+    }
+}
 
-        System.out.println("Person 1 - Name: " + person1.getName() + ", Age: " + person1.getAge());
-        System.out.println("Person 2 - Name: " + person2.getName() + ", Age: " + person2.getAge());
+class Motorcycle extends Vehicle {
+    @Override
+    public void startEngine() {
+        System.out.println("Motorcycle engine fires up! Time to ride.");
+    }
+}
+
+
+class Codechef
+{
+    public static void main(String[] args)
+    {
+        Scanner sc = new Scanner(System.in);
+
+        String type = sc.nextLine();
+
+        Vehicle vehicle;
+
+        if (type.equals("Car"))
+        {
+            vehicle = new Car();
+        }
+        else if (type.equals("Motorcycle"))
+        {
+            vehicle = new Motorcycle();
+        }
+        else
+        {
+            vehicle = new Vehicle();
+        }
+
+        vehicle.startEngine();
     }
 }
 ```
