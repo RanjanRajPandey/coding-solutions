@@ -1,0 +1,28 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int n;
+    if (!(cin >> n)) return 0;
+
+    unordered_map<string, int> scores;
+    for (int i = 0; i < n; i++) {
+        string username;
+        int score;
+        cin >> username >> score;
+        scores[username] = score;
+    }
+
+    // Move map entries into a vector of pairs so they can be sorted by value
+    vector<pair<string, int>> sortedScores(scores.begin(), scores.end());
+
+    sort(sortedScores.begin(), sortedScores.end(), [](const auto& a, const auto& b) {
+        return a.second > b.second; // Descending order by score
+    });
+
+    for (const auto& entry : sortedScores) {
+        cout << entry.first << ": " << entry.second << "\n";
+    }
+
+    return 0;
+}
