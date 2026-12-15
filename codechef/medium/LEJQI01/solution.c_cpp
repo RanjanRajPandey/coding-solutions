@@ -1,32 +1,78 @@
-class minimumStack {
+class LruCache {
 private:
-    stack<int> st;
-    stack<int> minSt;
+    struct Node {
+        int key;
+        int val;
+        Node* prev;
+        Node* next;
+        Node(int k, int v) : key(k), val(v), prev(nullptr), next(nullptr) {}
+    };
+
+    int capacity;
+    Node* head;
+    Node* tail;
+    unordered_map<int, Node*> cacheMap;
+
+    void removeNode(Node* node) {
+        node->prev->next = node->next;
+        node->next->prev = node->prev;
+    }
+
+    void insertAfterHead(Node* node) {
+        node->next = head->next;
+        node->prev = head;
+        head->next->prev = node;
+        head->next = node;
+    }
+
+    void moveToFront(Node* node) {
+        removeNode(node);
+        insertAfterHead(node);
+    }
+
+    Node* popTail() {
+        Node* lru = tail->prev;
+        removeNode(lru);
+        return lru;
+    }
 
 public:
-    minimumStack() {}
+    LruCache(int cacheCapacity) : capacity(cacheCapacity) {
+        head = new Node(-1, -1);
+        tail = new Node(-1, -1);
+        head->next = tail;
+        tail->prev = head;
+    }
 
-    void addValue(int val) {
-        st.push(val);
-        if (minSt.empty() || val <= minSt.top()) {
-            minSt.push(val);
-        } else {
-            minSt.push(minSt.top());
+    int getValue(int cacheKey) {
+        auto it = cacheMap.find(cacheKey);
+        if (it == cacheMap.end()) {
+            return -1;
         }
+        Node* node = it->second;
+        moveToFront(node);
+        return node->val;
     }
 
-    void removeTopValue() {
-        if (!st.empty()) {
-            st.pop();
-            minSt.pop();
+    void putValue(int cacheKey, int cacheValue) {
+        if (capacity <= 0) return;
+
+        auto it = cacheMap.find(cacheKey);
+        if (it != cacheMap.end()) {
+            Node* node = it->second;
+            node->val = cacheValue;
+            moveToFront(node);
+            return;
         }
-    }
 
-    int getTopValue() {
-        return st.top();
-    }
+        if (static_cast<int>(cacheMap.size()) == capacity) {
+            Node* evicted = popTail();
+            cacheMap.erase(evicted->key);
+            delete evicted;
+        }
 
-    int getMinimumValue() {
-        return minSt.top();
+        Node* newNode = new Node(cacheKey, cacheValue);
+        insertAfterHead(newNode);
+        cacheMap[cacheKey] = newNode;
     }
 };
