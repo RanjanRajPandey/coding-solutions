@@ -1,0 +1,32 @@
+class minimumStack {
+private:
+    stack<int> st;
+    stack<int> minSt;
+
+public:
+    minimumStack() {}
+
+    void addValue(int val) {
+        st.push(val);
+        if (minSt.empty() || val <= minSt.top()) {
+            minSt.push(val);
+        } else {
+            minSt.push(minSt.top());
+        }
+    }
+
+    void removeTopValue() {
+        if (!st.empty()) {
+            st.pop();
+            minSt.pop();
+        }
+    }
+
+    int getTopValue() {
+        return st.top();
+    }
+
+    int getMinimumValue() {
+        return minSt.top();
+    }
+};
