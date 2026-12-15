@@ -1,0 +1,30 @@
+#include <vector>
+#include <stack>
+#include <unordered_map>
+
+using namespace std;
+
+vector<int> findNextGreaterElement(vector<int>& subsetNumbers,
+vector<int>& fullNumbers) {
+    unordered_map<int, int> nextGreaterMap;
+    stack<int> st;
+
+    for (int i = static_cast<int>(fullNumbers.size()) - 1; i >= 0; --i) {
+        int current = fullNumbers[i];
+
+        while (!st.empty() && st.top() <= current) {
+            st.pop();
+        }
+
+        nextGreaterMap[current] = st.empty() ? -1 : st.top();
+        st.push(current);
+    }
+
+    vector<int> result;
+    result.reserve(subsetNumbers.size());
+    for (int num : subsetNumbers) {
+        result.push_back(nextGreaterMap[num]);
+    }
+
+    return result;
+}
