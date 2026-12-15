@@ -1,0 +1,44 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int T;
+    if (!(cin >> T)) return 0;
+
+    while (T--) {
+        int N, X;
+        cin >> N >> X;
+
+        vector<long long> A(N);
+        for (int i = 0; i < N; ++i) {
+            cin >> A[i];
+        }
+
+        deque<int> dq; // stores indices with elements in decreasing order
+        for (int i = 0; i < N; ++i) {
+            // Remove indices outside the current window [i - X + 1, i]
+            if (!dq.empty() && dq.front() <= i - X) {
+                dq.pop_front();
+            }
+
+            // Remove smaller/equal elements from the back as A[i] dominates them
+            while (!dq.empty() && A[dq.back()] <= A[i]) {
+                dq.pop_back();
+            }
+
+            dq.push_back(i);
+
+            // Output maximum once the first full window of size X is formed
+            if (i >= X - 1) {
+                if (i > X - 1) cout << ' ';
+                cout << A[dq.front()];
+            }
+        }
+        cout << '\n';
+    }
+
+    return 0;
+}
