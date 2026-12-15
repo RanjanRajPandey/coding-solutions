@@ -57,7 +57,7 @@ Area: 18.75, Perimeter: 20.00
 **Language:** c_cpp  
 **Runtime:** N/A  
 **Memory:** N/A  
-**Submitted:** 2026-12-15T08:47:08.886Z  
+**Submitted:** 2026-12-15T08:47:17.677Z  
 
 ```c_cpp
 #include <bits/stdc++.h>
