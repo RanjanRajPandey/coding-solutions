@@ -47,7 +47,7 @@ alice: 250
 **Language:** c_cpp  
 **Runtime:** N/A  
 **Memory:** N/A  
-**Submitted:** 2026-12-15T08:45:40.986Z  
+**Submitted:** 2026-12-15T08:46:36.925Z  
 
 ```c_cpp
 #include <bits/stdc++.h>
@@ -65,11 +65,14 @@ int main() {
         scores[username] = score;
     }
 
-    // Move map entries into a vector of pairs so they can be sorted by value
+    // Move map entries into a vector of pairs so they can be sorted
     vector<pair<string, int>> sortedScores(scores.begin(), scores.end());
 
     sort(sortedScores.begin(), sortedScores.end(), [](const auto& a, const auto& b) {
-        return a.second > b.second; // Descending order by score
+        if (a.second != b.second) {
+            return a.second > b.second; // Primary: score descending
+        }
+        return a.first < b.first; // Tie-breaker: username ascending
     });
 
     for (const auto& entry : sortedScores) {
