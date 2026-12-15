@@ -1,0 +1,29 @@
+// struct Node {
+//     int data;
+//     Node* next;
+//     Node(int val) {
+//         data = val;
+//         next = NULL;
+//     }
+// };
+
+Node* deleteMiddle(Node* head) {
+    if (head == nullptr || head->next == nullptr) {
+        delete head;
+        return nullptr;
+    }
+
+    Node* slow = head;
+    Node* fast = head->next->next;
+
+    while (fast != nullptr && fast->next != nullptr) {
+        slow = slow->next;
+        fast = fast->next->next;
+    }
+
+    Node* toDelete = slow->next;
+    slow->next = toDelete->next;
+    delete toDelete;
+
+    return head;
+}
