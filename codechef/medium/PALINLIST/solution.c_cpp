@@ -1,0 +1,70 @@
+// Node structure used:
+// struct Node {
+//     int val;
+//     Node* next;
+//     Node(int x) : val(x), next(NULL) {}
+// };
+
+bool isPalindrome(Node* head) {
+    if (head == nullptr || head->next == nullptr) {
+        return true;
+    }
+
+    // 1. Find the middle using slow (1x) and fast (2x) pointers
+    Node* slow = head;
+    Node* fast = head;
+    while (fast != nullptr && fast->next != nullptr) {
+        slow = slow->next;
+        fast = fast->next->next;
+    }
+
+    // For odd length, skip the exact center node so we compare equal-length halves
+    Node* secondStart = (fast != nullptr) ? slow->next : slow;
+
+    // 2. Reverse the second half in-place
+    Node* prev = nullptr;
+    Node* curr = secondStart;
+    while (curr != nullptr) {
+        Node* nextNode = curr->next;
+        curr->next = prev;
+        prev = curr;
+        curr = nextNode;
+    }
+
+    // 3. Compare first half and reversed second half
+    Node* firstHalf = head;
+    Node* secondHalf = prev;
+    bool palindrome = true;
+    while (secondHalf != nullptr) {
+        if (firstHalf->val != secondHalf->val) {
+            palindrome = false;
+            break;
+        }
+        firstHalf = firstHalf->next;
+        secondHalf = secondHalf->next;
+    }
+
+    // 4. Restore the second half to leave the linked list intact
+    curr = prev;
+    prev = nullptr;
+    while (curr != nullptr) {
+        Node* nextNode = curr->next;
+        curr->next = prev;
+        prev = curr;
+        curr = nextNode;
+    }
+    if (fast != nullptr) {
+        slow->next = prev;
+    } else {
+        // Re-link tail of first half if even length
+        Node* temp = head;
+        while (temp->next != nullptr && temp->next != prev) {
+            temp = temp->next;
+        }
+        if (temp->next != nullptr) {
+            temp->next = prev;
+        }
+    }
+
+    return palindrome;
+}
