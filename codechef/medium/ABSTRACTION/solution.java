@@ -1,36 +1,49 @@
-class Person {
-    private String name;
-    private int age;
+import java.util.Scanner;
 
-    // Default constructor
-    public Person() {
-        name = "Unknown";
-        age = 0;
-    }
-
-    // Parameterized constructor
-    public Person(String name, int age) {
-        this.name = name;
-        this.age = age;
-    }
-
-    // Getter methods
-    public String getName() {
-        return name;
-    }
-
-    public int getAge() {
-        return age;
+class Vehicle {
+    public void startEngine() {
+        System.out.println("Vehicle engine starting...");
     }
 }
 
-class Codechef {
-    public static void main(String[] args) {
-        // Creating objects using constructors
-        Person person1 = new Person(); // Default constructor
-        Person person2 = new Person("Alice", 30); // Parameterized constructor
+class Car extends Vehicle {
+    @Override
+    public void startEngine() {
+        System.out.println("Car engine roars to life! Ready for the road.");
+    }
+}
 
-        System.out.println("Person 1 - Name: " + person1.getName() + ", Age: " + person1.getAge());
-        System.out.println("Person 2 - Name: " + person2.getName() + ", Age: " + person2.getAge());
+class Motorcycle extends Vehicle {
+    @Override
+    public void startEngine() {
+        System.out.println("Motorcycle engine fires up! Time to ride.");
+    }
+}
+
+
+class Codechef
+{
+    public static void main(String[] args)
+    {
+        Scanner sc = new Scanner(System.in);
+
+        String type = sc.nextLine();
+
+        Vehicle vehicle;
+
+        if (type.equals("Car"))
+        {
+            vehicle = new Car();
+        }
+        else if (type.equals("Motorcycle"))
+        {
+            vehicle = new Motorcycle();
+        }
+        else
+        {
+            vehicle = new Vehicle();
+        }
+
+        vehicle.startEngine();
     }
 }
