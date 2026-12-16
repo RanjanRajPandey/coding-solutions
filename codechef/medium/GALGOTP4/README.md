@@ -4,61 +4,54 @@
 
 ## Problem
 
-### Optimizing Query Performance Using Indexing
+### Challenge 3 - Salary Ranking
 
-An e-commerce platform keeps every order in one table. The yearly "top customers" report has become slow, and the team wants to see, with SQLite's own query plan, whether an index fixes it.
+Chef Data Solutions (CDS) provides workforce analytics for enterprise clients.
+To help departments evaluate their internal compensation structure, CDS wants to analyze  **how employee salaries compare within each department**.
 
-### Table orders
-Column Name	Type
-order_id	INTEGER
-customer_id	INTEGER
-order_date	DATE
-total_amount	INTEGER
-status	TEXT
+Your task is to generate a  **department-wise salary ranking**  report.
 
-In production the table holds about 1,000,000 rows; the judge loads a small sample. No indexes exist at the start.
+CDS defines department salary analytics as:
 
-### The report query
-
-```
-SELECT customer_id, SUM(total_amount) AS total_spent
-FROM orders
-WHERE status = 'DELIVERED'
-AND order_date BETWEEN '2023-01-01' AND '2023-12-31'
-GROUP BY customer_id
-HAVING total_spent > 10000;
-
-```
-
+- salary_rank → The rank of each employee within their department (highest salary = rank 1)
+- difference_from_top → How much less an employee earns compared to the top earner of that same department difference_from_top = top_department_salary − employee_salary
+### Table: Employees
+ **Column** 	 **Type** 
+name	VARCHAR
+department	VARCHAR
+salary	INT
 ### Task
 
-Run these four steps in order:
+Write an SQL query to:
 
-- Show the query plan of the report query before indexing, using EXPLAIN QUERY PLAN.
-- Create one composite index named idx_orders_status_date_customer on orders(status, order_date, customer_id). Equality column first, then the range column, then the grouping column, so SQLite can jump straight to the delivered 2023 orders.
-- Show the query plan of the same report query after indexing.
-- Run the report query, writing the HAVING condition as SUM(total_amount) > 10000.
+- Rank employees within their department based on salary.
+- Employees with higher salaries get a better (lower-number) rank
+- Employees who have the same salary must receive the same rank
+- The next rank should not skip any number
+- Identify the highest salary in each department.
+- Compute the difference between each employee’s salary and the top salary in their department.
+- Sort the results by department, then by salary rank.
 
-Keep the query text exactly as given (same columns, filters and grouping), so the plans match. Don't print anything else.
+ **Output Columns** 
 
-### Expected Output
+- name
+- department
+- salary
+- salary_rank
+- difference_from_top
 
-The plan changes from a full `SCAN` to a `SEARCH... USING INDEX`:
+ **Example Output (First 5 rows)** 
 
 ```
-QUERY PLAN
-|--SCAN orders
-`--USE TEMP B-TREE FOR GROUP BY
-QUERY PLAN
-|--SEARCH orders USING INDEX idx_orders_status_date_customer (status=? AND order_date>? AND order_date<?)
-`--USE TEMP B-TREE FOR GROUP BY
-┌─────────────┬─────────────┐
-│ customer_id │ total_spent │
-├─────────────┼─────────────┤
-│ 101         │ 12000       │
-│ 102         │ 12000       │
-│ 103         │ 15000       │
-└─────────────┴─────────────┘
+┌─────────┬─────────────┬────────┬─────────────┬─────────────────────┐
+│  name   │ department  │ salary │ salary_rank │ difference_from_top │
+├─────────┼─────────────┼────────┼─────────────┼─────────────────────┤
+│ Grace   │ Analytics   │ 102000 │ 1           │ 0                   │
+│ Helen   │ Analytics   │ 97000  │ 2           │ 5000                │
+│ Imran   │ Analytics   │ 89000  │ 3           │ 13000               │
+│ Alice   │ Engineering │ 95000  │ 1           │ 0                   │
+│ Bob     │ Engineering │ 88000  │ 2           │ 7000                │
+└─────────┴─────────────┴────────┴─────────────┴─────────────────────┘
 
 ```
 
@@ -67,38 +60,25 @@ QUERY PLAN
 **Language:** SQL  
 **Runtime:** N/A  
 **Memory:** N/A  
-**Submitted:** 2026-12-16T09:10:21.129Z  
+**Submitted:** 2026-12-16T09:11:09.421Z  
 
 ```sql
--- Step 1: Initial Query Plan (before indexing)
-EXPLAIN QUERY PLAN
-SELECT customer_id, SUM(total_amount) AS total_spent
-FROM orders
-WHERE status = 'DELIVERED'
-  AND order_date BETWEEN '2023-01-01' AND '2023-12-31'
-GROUP BY customer_id
-HAVING total_spent > 10000;
-
--- Step 2: Create Index
-CREATE INDEX idx_orders_status_date_customer
-ON orders(status, order_date, customer_id);
-
--- Step 3: Query Plan After Indexing
-EXPLAIN QUERY PLAN
-SELECT customer_id, SUM(total_amount) AS total_spent
-FROM orders
-WHERE status = 'DELIVERED'
-  AND order_date BETWEEN '2023-01-01' AND '2023-12-31'
-GROUP BY customer_id
-HAVING total_spent > 10000;
-
--- Step 4: Optimized Query
-SELECT customer_id, SUM(total_amount) AS total_spent
-FROM orders
-WHERE status = 'DELIVERED'
-  AND order_date BETWEEN '2023-01-01' AND '2023-12-31'
-GROUP BY customer_id
-HAVING SUM(total_amount) > 10000;
+-- Write your query here
+SELECT
+    name,
+    department,
+    salary,
+    DENSE_RANK() OVER (
+        PARTITION BY department
+        ORDER BY salary DESC
+    ) AS salary_rank,
+    MAX(salary) OVER (
+        PARTITION BY department
+    ) - salary AS difference_from_top
+FROM Employees
+ORDER BY
+    department ASC,
+    salary_rank ASC;
 ```
 
 ---
