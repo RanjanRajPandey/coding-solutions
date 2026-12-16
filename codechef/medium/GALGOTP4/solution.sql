@@ -1,29 +1,16 @@
--- Step 1: Initial Query Plan (before indexing)
-EXPLAIN QUERY PLAN
-SELECT customer_id, SUM(total_amount) AS total_spent
-FROM orders
-WHERE status = 'DELIVERED'
-  AND order_date BETWEEN '2023-01-01' AND '2023-12-31'
-GROUP BY customer_id
-HAVING total_spent > 10000;
-
--- Step 2: Create Index
-CREATE INDEX idx_orders_status_date_customer
-ON orders(status, order_date, customer_id);
-
--- Step 3: Query Plan After Indexing
-EXPLAIN QUERY PLAN
-SELECT customer_id, SUM(total_amount) AS total_spent
-FROM orders
-WHERE status = 'DELIVERED'
-  AND order_date BETWEEN '2023-01-01' AND '2023-12-31'
-GROUP BY customer_id
-HAVING total_spent > 10000;
-
--- Step 4: Optimized Query
-SELECT customer_id, SUM(total_amount) AS total_spent
-FROM orders
-WHERE status = 'DELIVERED'
-  AND order_date BETWEEN '2023-01-01' AND '2023-12-31'
-GROUP BY customer_id
-HAVING SUM(total_amount) > 10000;
+-- Write your query here
+SELECT
+    name,
+    department,
+    salary,
+    DENSE_RANK() OVER (
+        PARTITION BY department
+        ORDER BY salary DESC
+    ) AS salary_rank,
+    MAX(salary) OVER (
+        PARTITION BY department
+    ) - salary AS difference_from_top
+FROM Employees
+ORDER BY
+    department ASC,
+    salary_rank ASC;
