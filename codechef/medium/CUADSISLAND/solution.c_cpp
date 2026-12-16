@@ -1,0 +1,60 @@
+
+#include <bits/stdc++.h>
+using namespace std;
+
+int R, C;
+
+int dx[] = {-1, 1, 0, 0};
+int dy[] = {0, 0, -1, 1};
+
+void dfs(int row, int col, vector<string>& grid,
+         vector<vector<int>>& visited) {
+
+    visited[row][col] = 1;
+
+    for (int i = 0; i < 4; i++) {
+
+        int newRow = row + dx[i];
+        int newCol = col + dy[i];
+
+        if (newRow >= 0 && newRow < R &&
+            newCol >= 0 && newCol < C &&
+            grid[newRow][newCol] == '1' &&
+            !visited[newRow][newCol]) {
+
+            dfs(newRow, newCol, grid, visited);
+        }
+    }
+}
+
+int main() {
+
+    cin >> R >> C;
+
+    vector<string> grid(R);
+
+    for (int i = 0; i < R; i++) {
+        cin >> grid[i];
+    }
+
+    vector<vector<int>> visited(R, vector<int>(C, 0));
+
+    int islands = 0;
+
+    for (int i = 0; i < R; i++) {
+
+        for (int j = 0; j < C; j++) {
+
+            if (grid[i][j] == '1' && !visited[i][j]) {
+
+                islands++;
+
+                dfs(i, j, grid, visited);
+            }
+        }
+    }
+
+    cout << islands << endl;
+
+    return 0;
+}
