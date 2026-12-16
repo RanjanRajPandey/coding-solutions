@@ -1,0 +1,38 @@
+class Solution {
+    struct DSU {
+        unordered_map<int, int> parent;
+        int components = 0;
+
+        int find_parent(int x) {
+            if (!parent.count(x)) {
+                parent[x] = x;
+                components++;
+            }
+            if (parent[x] != x) {
+                parent[x] = find_parent(parent[x]);
+            }
+            return parent[x];
+        }
+
+        void unite(int a, int b) {
+            a = find_parent(a);
+            b = find_parent(b);
+            if (a != b) {
+                parent[b] = a;
+                components--;
+            }
+        }
+    };
+
+  public:
+    int maxStonesRemoved(vector<vector<int>>& stones) {
+        DSU dsu;
+        const int COL_OFFSET = 10001;
+
+        for (const auto& stone : stones) {
+            dsu.unite(stone[0], stone[1] + COL_OFFSET);
+        }
+
+        return (int)stones.size() - dsu.components;
+    }
+};
