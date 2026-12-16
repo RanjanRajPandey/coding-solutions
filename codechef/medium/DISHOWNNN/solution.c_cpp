@@ -1,0 +1,60 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+int find_owner(int x, vector<int>& parent) {
+    if (parent[x] == x) return x;
+    return parent[x] = find_owner(parent[x], parent);
+}
+
+void solve() {
+    int n;
+    if (!(cin >> n)) return;
+
+    vector<int> parent(n + 1);
+    vector<int> maxScore(n + 1);
+
+    for (int i = 1; i <= n; i++) {
+        parent[i] = i;
+        cin >> maxScore[i];
+    }
+
+    int q;
+    cin >> q;
+
+    while (q--) {
+        int type;
+        cin >> type;
+
+        if (type == 0) {
+            int x, y;
+            cin >> x >> y;
+            int ownerX = find_owner(x, parent);
+            int ownerY = find_owner(y, parent);
+
+            if (ownerX == ownerY) {
+                cout << "Invalid query!\n";
+            } else if (maxScore[ownerX] > maxScore[ownerY]) {
+                parent[ownerY] = ownerX;
+            } else if (maxScore[ownerY] > maxScore[ownerX]) {
+                parent[ownerX] = ownerY;
+            }
+        } else {
+            int x;
+            cin >> x;
+            cout << find_owner(x, parent) << "\n";
+        }
+    }
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int t;
+    if (cin >> t) {
+        while (t--) {
+            solve();
+        }
+    }
+    return 0;
+}
