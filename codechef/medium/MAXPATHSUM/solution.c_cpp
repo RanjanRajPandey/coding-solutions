@@ -1,0 +1,20 @@
+class Solution {
+    int maxGain(TreeNode* node, int& globalMax) {
+        if (node == nullptr) return 0;
+
+        int leftGain = max(0, maxGain(node->left, globalMax));
+        int rightGain = max(0, maxGain(node->right, globalMax));
+
+        int currentPathSum = node->val + leftGain + rightGain;
+        globalMax = max(globalMax, currentPathSum);
+
+        return node->val + max(leftGain, rightGain);
+    }
+
+  public:
+    int maxPathSum(TreeNode* root) {
+        int globalMax = INT_MIN;
+        maxGain(root, globalMax);
+        return globalMax;
+    }
+};
