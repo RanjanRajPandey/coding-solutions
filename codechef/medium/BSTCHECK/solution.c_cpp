@@ -1,0 +1,17 @@
+class Solution {
+    bool validate(Node* node, long long minVal, long long maxVal) {
+        if (node == nullptr) return true;
+        if (node->val <= minVal || node->val >= maxVal) return false;
+        return validate(node->left, minVal, node->val) &&
+               validate(node->right, node->val, maxVal);
+    }
+
+  public:
+    void isBST(Node* root) {
+        if (validate(root, LLONG_MIN, LLONG_MAX)) {
+            cout << "YES\n";
+        } else {
+            cout << "NO\n";
+        }
+    }
+};
