@@ -4,129 +4,133 @@
 
 ## Problem
 
-### Chef Counts Provinces
+### Number of Islands
 
-Chef has $n$ cities, some of which are connected directly, while others are not. If city $a$ is directly connected to city $b$, and city $b$ is directly connected to city $c$, then city $a$ is indirectly connected to city $c$. Chef wants to find the number of provinces, where a province is defined as a group of cities that are directly or indirectly connected to each other and not connected to any city outside the group.
+Count the islands in a grid -- a connected-components problem on a $2$-D grid rather than on an edge list.
 
-Chef is given an $n \times n$ connection matrix $connectionMatrix$ where $connectionMatrix[i][j] = 1$ indicates that city $i$ is directly connected to city $j$, and `0` otherwise. Help Chef determine how many provinces exist among these cities.
+You are given a grid of `0` (water) and `1` (land). An  **island**  is a maximal group of land cells joined  **up, down, left or right**. Cells touching only at a  **corner are not joined**.
 
-## Function Declaration
-### Function Name
+The grid is really a graph in disguise: each land cell is a vertex, and two land cells sharing a side are joined by an edge.
 
-$countProvinces$
+Every land cell is visited once and each is looked at from its four neighbours at most, so the whole scan is $O(R \cdot C)$.
 
-### Parameters
-- $connectionMatrix$ : A square matrix representing direct connections between cities, where $connectionMatrix[i][j]$ is $1$ if city $i$ is directly connected to city $j$, and $0$ otherwise.
-- The size of the matrix is $n \times n$, where $1 \leq n \leq 200$.
-### Return Value
-- Returns an integer representing the total number of provinces (connected components of cities).
-## Constraints
-- $1 \leq n \leq 200$
-- connectionMatrix is an $n \times n$ matrix.
-- Each element of connectionMatrix is either $0$ or $1$.
-- For all $i$, connectionMatrix[i][i] = 1.
-- connectionMatrix[i][j] = connectionMatrix[j][i] for all $i, j$ (the matrix is symmetric).
 ### Input Format
-- The first line contains an integer $T$ — the number of test cases.
-- For each test case: The first line contains an integer $n$ — the number of cities. The next $n$ lines each contain $n$ integers representing the connectionMatrix for that test case.
+
+The first line contains two integers $R$ and $C$, the number of rows and columns.
+
+Each of the next $R$ lines contains a string of exactly $C$ characters, each `0` or `1`.
+
 ### Output Format
-- For each test case, print a single integer — the number of provinces Chef has identified.
 
-Help Chef implement the `countProvinces` function to find the number of connected groups of cities!
+Print a single integer, the number of islands.
 
+### Constraints
+- $1 \le R, C \le 300$
+- $R \times C \le 90000$
+- Every grid character is 0 or 1.
 ### Sample 1:
 Input
 Output
 
 ```
+4 5
+11000
+11000
+00100
+00011
+
+```
+
+```
 3
-3
-[1 1 0]
-[1 1 0]
-[0 0 1]
-4
-[1 0 0 1]
-[0 1 1 0]
-[0 1 1 1]
-[1 0 1 1]
-1
-[1]
+
+```
+
+### Sample 2:
+Input
+Output
+
+```
+3 3
+101
+010
+101
 
 ```
 
 ```
-2
-1
-1
+5
+
 ```
-
-### Explanation:
-### Test Case 1
-- City 0 and 1 are connected -> one province
-- City 2 is isolated -> one province
-
- **Total provinces = 2** 
-
-### Test Case 2
-- All cities are connected directly or indirectly
-- They form one single group
-
- **Total provinces = 1** 
-
-### Test Case 3
-- Only one city
-- It forms a province by itself
-
- **Total provinces = 1**
 
 ## Solution
 
 **Language:** c_cpp  
 **Runtime:** N/A  
 **Memory:** N/A  
-**Submitted:** 2026-12-16T05:26:47.887Z  
+**Submitted:** 2026-12-16T05:28:12.927Z  
 
 ```c_cpp
-
 
 #include <bits/stdc++.h>
 using namespace std;
 
-class Solution {
-public:
+int R, C;
 
-    void dfs(int node, vector<vector<int>>& adj, vector<int>& visited) {
+int dx[] = {-1, 1, 0, 0};
+int dy[] = {0, 0, -1, 1};
 
-        visited[node] = 1;
+void dfs(int row, int col, vector<string>& grid,
+         vector<vector<int>>& visited) {
 
-        for (int i = 0; i < adj.size(); i++) {
+    visited[row][col] = 1;
 
-            if (adj[node][i] == 1 && !visited[i]) {
-                dfs(i, adj, visited);
+    for (int i = 0; i < 4; i++) {
+
+        int newRow = row + dx[i];
+        int newCol = col + dy[i];
+
+        if (newRow >= 0 && newRow < R &&
+            newCol >= 0 && newCol < C &&
+            grid[newRow][newCol] == '1' &&
+            !visited[newRow][newCol]) {
+
+            dfs(newRow, newCol, grid, visited);
+        }
+    }
+}
+
+int main() {
+
+    cin >> R >> C;
+
+    vector<string> grid(R);
+
+    for (int i = 0; i < R; i++) {
+        cin >> grid[i];
+    }
+
+    vector<vector<int>> visited(R, vector<int>(C, 0));
+
+    int islands = 0;
+
+    for (int i = 0; i < R; i++) {
+
+        for (int j = 0; j < C; j++) {
+
+            if (grid[i][j] == '1' && !visited[i][j]) {
+
+                islands++;
+
+                dfs(i, j, grid, visited);
             }
         }
     }
 
-    int countProvinces(vector<vector<int>>& connectionMatrix) {
+    cout << islands << endl;
 
-        int n = connectionMatrix.size();
-
-        vector<int> visited(n, 0);
-
-        int provinces = 0;
-
-        for (int i = 0; i < n; i++) {
-
-            if (!visited[i]) {
-                provinces++;
-
-                dfs(i, connectionMatrix, visited);
-            }
-        }
-
-        return provinces;
-    }
-};
+    return 0;
+}
 
 ```
 
